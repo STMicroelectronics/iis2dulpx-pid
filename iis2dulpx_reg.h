@@ -2164,7 +2164,7 @@ float_t iis2dulpx_from_lsb_to_mv(int16_t lsb);
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_device_id_get(const stmdev_ctx_t *ctx, uint8_t *val);
+int32_t iis2dulpx_get_device_id(const stmdev_ctx_t *ctx, uint8_t *val);
 
 /**
   * @brief  Initialize the device with optimal settings.
@@ -2173,7 +2173,7 @@ int32_t iis2dulpx_device_id_get(const stmdev_ctx_t *ctx, uint8_t *val);
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_init_set(const stmdev_ctx_t *ctx);
+int32_t iis2dulpx_set_init(const stmdev_ctx_t *ctx);
 
 /**
   * @brief Enables embedded functions
@@ -2183,7 +2183,7 @@ int32_t iis2dulpx_init_set(const stmdev_ctx_t *ctx);
   * @retval          0: reboot has been performed, -1: error
   *
   */
-int32_t iis2dulpx_embedded_state_set(const stmdev_ctx_t *ctx, uint8_t state);
+int32_t iis2dulpx_set_embedded_state(const stmdev_ctx_t *ctx, uint8_t state);
 
 /**
   * @brief Perform device reboot (boot time: 25 ms)
@@ -2227,7 +2227,7 @@ typedef struct
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_status_get(const stmdev_ctx_t *ctx, iis2dulpx_status_t *val);
+int32_t iis2dulpx_get_status(const stmdev_ctx_t *ctx, iis2dulpx_status_t *val);
 
 typedef struct
 {
@@ -2244,7 +2244,7 @@ typedef struct
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_embedded_status_get(const stmdev_ctx_t *ctx, iis2dulpx_embedded_status_t *val);
+int32_t iis2dulpx_get_embedded_status(const stmdev_ctx_t *ctx, iis2dulpx_embedded_status_t *val);
 
 typedef enum
 {
@@ -2260,7 +2260,7 @@ typedef enum
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_data_ready_mode_set(const stmdev_ctx_t *ctx, iis2dulpx_data_ready_mode_t val);
+int32_t iis2dulpx_set_data_ready_mode(const stmdev_ctx_t *ctx, iis2dulpx_data_ready_mode_t val);
 
 /**
   * @brief  Enables pulsed data-ready mode (~75 us).[get]
@@ -2270,7 +2270,7 @@ int32_t iis2dulpx_data_ready_mode_set(const stmdev_ctx_t *ctx, iis2dulpx_data_re
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_data_ready_mode_get(const stmdev_ctx_t *ctx, iis2dulpx_data_ready_mode_t *val);
+int32_t iis2dulpx_get_data_ready_mode(const stmdev_ctx_t *ctx, iis2dulpx_data_ready_mode_t *val);
 
 typedef enum
 {
@@ -2329,7 +2329,7 @@ typedef struct
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_mode_set(const stmdev_ctx_t *ctx, const iis2dulpx_md_t *val);
+int32_t iis2dulpx_set_mode(const stmdev_ctx_t *ctx, const iis2dulpx_md_t *val);
 
 /**
   * @brief  Sensor mode.[get]
@@ -2339,7 +2339,7 @@ int32_t iis2dulpx_mode_set(const stmdev_ctx_t *ctx, const iis2dulpx_md_t *val);
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_mode_get(const stmdev_ctx_t *ctx, iis2dulpx_md_t *val);
+int32_t iis2dulpx_get_mode(const stmdev_ctx_t *ctx, iis2dulpx_md_t *val);
 
 /**
   * @}
@@ -2357,7 +2357,7 @@ int32_t iis2dulpx_mode_get(const stmdev_ctx_t *ctx, iis2dulpx_md_t *val);
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_t_ah_qvar_dis_set(const stmdev_ctx_t *ctx, uint8_t val);
+int32_t iis2dulpx_set_t_ah_qvar_dis(const stmdev_ctx_t *ctx, uint8_t val);
 
 /**
   * @brief  Disable/Enable temperature (or AH_QVAR) sensor acquisition[get]
@@ -2367,7 +2367,7 @@ int32_t iis2dulpx_t_ah_qvar_dis_set(const stmdev_ctx_t *ctx, uint8_t val);
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_t_ah_qvar_dis_get(const stmdev_ctx_t *ctx, uint8_t *val);
+int32_t iis2dulpx_get_t_ah_qvar_dis(const stmdev_ctx_t *ctx, uint8_t *val);
 /**
   * @}
   *
@@ -2408,7 +2408,7 @@ typedef struct
   uint8_t sleep_change                 : 1;
   uint8_t sleep_state                  : 1;
 } iis2dulpx_all_sources_t;
-int32_t iis2dulpx_all_sources_get(const stmdev_ctx_t *ctx, iis2dulpx_all_sources_t *val);
+int32_t iis2dulpx_get_all_sources(const stmdev_ctx_t *ctx, iis2dulpx_all_sources_t *val);
 
 typedef struct
 {
@@ -2424,7 +2424,7 @@ typedef struct
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_xl_data_get(const stmdev_ctx_t *ctx, const iis2dulpx_md_t *md,
+int32_t iis2dulpx_get_xl_data(const stmdev_ctx_t *ctx, const iis2dulpx_md_t *md,
                               iis2dulpx_xl_data_t *data);
 
 typedef struct
@@ -2445,7 +2445,7 @@ typedef struct
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_outt_data_get(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_get_outt_data(const stmdev_ctx_t *ctx,
                                 iis2dulpx_outt_data_t *data);
 
 /**
@@ -2471,7 +2471,7 @@ typedef struct
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_ah_qvar_data_get(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_get_ah_qvar_data(const stmdev_ctx_t *ctx,
                                    iis2dulpx_ah_qvar_data_t *data);
 /**
   * @}
@@ -2497,7 +2497,7 @@ typedef enum
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_self_test_sign_set(const stmdev_ctx_t *ctx, iis2dulpx_xl_self_test_t val);
+int32_t iis2dulpx_set_self_test_sign(const stmdev_ctx_t *ctx, iis2dulpx_xl_self_test_t val);
 
 /**
   * @brief  Configures the self test.[start]
@@ -2545,7 +2545,7 @@ int32_t iis2dulpx_exit_deep_power_down(const stmdev_ctx_t *ctx);
   * @param  md    0: enable hard-reset from CS, 1: disable hard-reset from CS
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   */
-int32_t iis2dulpx_disable_hard_reset_from_cs_set(const stmdev_ctx_t *ctx, uint8_t val);
+int32_t iis2dulpx_set_disable_hard_reset_from_cs(const stmdev_ctx_t *ctx, uint8_t val);
 
 /**
   * @brief  Disable hard-reset from CS.[get]
@@ -2554,7 +2554,7 @@ int32_t iis2dulpx_disable_hard_reset_from_cs_set(const stmdev_ctx_t *ctx, uint8_
   * @param  md    0: enable hard-reset from CS, 1: disable hard-reset from CS
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   */
-int32_t iis2dulpx_disable_hard_reset_from_cs_get(const stmdev_ctx_t *ctx, uint8_t *val);
+int32_t iis2dulpx_get_disable_hard_reset_from_cs(const stmdev_ctx_t *ctx, uint8_t *val);
 
 typedef enum
 {
@@ -2579,7 +2579,7 @@ typedef struct
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_i3c_configure_set(const stmdev_ctx_t *ctx, const iis2dulpx_i3c_cfg_t *val);
+int32_t iis2dulpx_set_i3c_configure(const stmdev_ctx_t *ctx, const iis2dulpx_i3c_cfg_t *val);
 
 /**
   * @brief  Configures I3C bus.[get]
@@ -2589,7 +2589,7 @@ int32_t iis2dulpx_i3c_configure_set(const stmdev_ctx_t *ctx, const iis2dulpx_i3c
   * @retval       interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_i3c_configure_get(const stmdev_ctx_t *ctx, iis2dulpx_i3c_cfg_t *val);
+int32_t iis2dulpx_get_i3c_configure(const stmdev_ctx_t *ctx, iis2dulpx_i3c_cfg_t *val);
 
 typedef struct
 {
@@ -2610,7 +2610,7 @@ typedef enum
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_mem_bank_set(const stmdev_ctx_t *ctx, iis2dulpx_mem_bank_t val);
+int32_t iis2dulpx_set_mem_bank(const stmdev_ctx_t *ctx, iis2dulpx_mem_bank_t val);
 
 /**
   * @brief  Change memory bank.[get]
@@ -2620,7 +2620,7 @@ int32_t iis2dulpx_mem_bank_set(const stmdev_ctx_t *ctx, iis2dulpx_mem_bank_t val
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_mem_bank_get(const stmdev_ctx_t *ctx, iis2dulpx_mem_bank_t *val);
+int32_t iis2dulpx_get_mem_bank(const stmdev_ctx_t *ctx, iis2dulpx_mem_bank_t *val);
 
 /**
   * @brief  FSM capability to write CTRl regs.[set]
@@ -2630,7 +2630,7 @@ int32_t iis2dulpx_mem_bank_get(const stmdev_ctx_t *ctx, iis2dulpx_mem_bank_t *va
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_fsm_wr_ctrl_en_set(const stmdev_ctx_t *ctx, uint8_t val);
+int32_t iis2dulpx_set_fsm_wr_ctrl_en(const stmdev_ctx_t *ctx, uint8_t val);
 
 /**
   * @brief  FSM capability to write CTRl regs.[get]
@@ -2640,7 +2640,7 @@ int32_t iis2dulpx_fsm_wr_ctrl_en_set(const stmdev_ctx_t *ctx, uint8_t val);
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_fsm_wr_ctrl_en_get(const stmdev_ctx_t *ctx, uint8_t *val);
+int32_t iis2dulpx_get_fsm_wr_ctrl_en(const stmdev_ctx_t *ctx, uint8_t *val);
 
 /**
   * @brief  Write buffer in a page.
@@ -2688,7 +2688,7 @@ int32_t iis2dulpx_ln_pg_read(const stmdev_ctx_t *ctx, uint16_t address, uint8_t 
   * @retval      interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_ext_clk_en_set(const stmdev_ctx_t *ctx, uint8_t val);
+int32_t iis2dulpx_set_ext_clk_en(const stmdev_ctx_t *ctx, uint8_t val);
 
 /**
   * @brief       External Clock Enable/Disable on INT pin.[get]
@@ -2698,14 +2698,14 @@ int32_t iis2dulpx_ext_clk_en_set(const stmdev_ctx_t *ctx, uint8_t val);
   * @retval      interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_ext_clk_en_get(const stmdev_ctx_t *ctx, uint8_t *val);
+int32_t iis2dulpx_get_ext_clk_en(const stmdev_ctx_t *ctx, uint8_t *val);
 
 typedef struct
 {
   uint8_t sdo_pull_up                  : 1; /* 1 = pull up enable */
   uint8_t sda_pull_up                  : 1; /* 1 = pull up enable */
   uint8_t cs_pull_up                   : 1; /* 1 = pull up enable */
-  uint8_t int1_int2_push_pull          : 1; /* 1 = push-pull / 0 = open-drain*/
+  uint8_t int1_int2_push_pull          : 1; /* 1 = open-drain / 0 = push-pull */
   uint8_t int1_pull_down               : 1; /* 1 = pull-down always disabled (0=auto) */
   uint8_t int2_pull_down               : 1; /* 1 = pull-down always disabled (0=auto) */
 } iis2dulpx_pin_conf_t;
@@ -2718,7 +2718,7 @@ typedef struct
   * @retval      interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_pin_conf_set(const stmdev_ctx_t *ctx, const iis2dulpx_pin_conf_t *val);
+int32_t iis2dulpx_set_pin_conf(const stmdev_ctx_t *ctx, const iis2dulpx_pin_conf_t *val);
 /**
   * @brief       Electrical pin configuration.[get]
   *
@@ -2727,7 +2727,7 @@ int32_t iis2dulpx_pin_conf_set(const stmdev_ctx_t *ctx, const iis2dulpx_pin_conf
   * @retval      interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_pin_conf_get(const stmdev_ctx_t *ctx, iis2dulpx_pin_conf_t *val);
+int32_t iis2dulpx_get_pin_conf(const stmdev_ctx_t *ctx, iis2dulpx_pin_conf_t *val);
 
 typedef enum
 {
@@ -2743,7 +2743,7 @@ typedef enum
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_int_pin_polarity_set(const stmdev_ctx_t *ctx, iis2dulpx_int_pin_polarity_t val);
+int32_t iis2dulpx_set_int_pin_polarity(const stmdev_ctx_t *ctx, iis2dulpx_int_pin_polarity_t val);
 
 /**
   * @brief  Interrupt activation level.[get]
@@ -2753,7 +2753,7 @@ int32_t iis2dulpx_int_pin_polarity_set(const stmdev_ctx_t *ctx, iis2dulpx_int_pi
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_int_pin_polarity_get(const stmdev_ctx_t *ctx, iis2dulpx_int_pin_polarity_t *val);
+int32_t iis2dulpx_get_int_pin_polarity(const stmdev_ctx_t *ctx, iis2dulpx_int_pin_polarity_t *val);
 
 typedef enum
 {
@@ -2769,7 +2769,7 @@ typedef enum
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_spi_mode_set(const stmdev_ctx_t *ctx, iis2dulpx_spi_mode val);
+int32_t iis2dulpx_set_spi_mode(const stmdev_ctx_t *ctx, iis2dulpx_spi_mode val);
 
 /**
   * @brief  SPI mode.[get]
@@ -2779,7 +2779,7 @@ int32_t iis2dulpx_spi_mode_set(const stmdev_ctx_t *ctx, iis2dulpx_spi_mode val);
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_spi_mode_get(const stmdev_ctx_t *ctx, iis2dulpx_spi_mode *val);
+int32_t iis2dulpx_get_spi_mode(const stmdev_ctx_t *ctx, iis2dulpx_spi_mode *val);
 
 typedef struct
 {
@@ -2806,7 +2806,7 @@ typedef struct
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_pin_int1_route_set(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_set_pin_int1_route(const stmdev_ctx_t *ctx,
                                      const iis2dulpx_pin_int_route_t *val);
 
 /**
@@ -2817,7 +2817,7 @@ int32_t iis2dulpx_pin_int1_route_set(const stmdev_ctx_t *ctx,
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_pin_int1_route_get(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_get_pin_int1_route(const stmdev_ctx_t *ctx,
                                      iis2dulpx_pin_int_route_t *val);
 /**
   * @brief  routes interrupt signals on INT 2 pin.[set]
@@ -2827,7 +2827,7 @@ int32_t iis2dulpx_pin_int1_route_get(const stmdev_ctx_t *ctx,
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_pin_int2_route_set(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_set_pin_int2_route(const stmdev_ctx_t *ctx,
                                      const iis2dulpx_pin_int_route_t *val);
 /**
   * @brief  routes interrupt signals on INT 2 pin.[get]
@@ -2837,7 +2837,7 @@ int32_t iis2dulpx_pin_int2_route_set(const stmdev_ctx_t *ctx,
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_pin_int2_route_get(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_get_pin_int2_route(const stmdev_ctx_t *ctx,
                                      iis2dulpx_pin_int_route_t *val);
 
 typedef struct
@@ -2856,7 +2856,7 @@ typedef struct
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_emb_pin_int1_route_set(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_set_emb_pin_int1_route(const stmdev_ctx_t *ctx,
                                          const iis2dulpx_emb_pin_int_route_t *val);
 /**
   * @brief  routes embedded func interrupt signals on INT 1 pin.[get]
@@ -2866,7 +2866,7 @@ int32_t iis2dulpx_emb_pin_int1_route_set(const stmdev_ctx_t *ctx,
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_emb_pin_int1_route_get(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_get_emb_pin_int1_route(const stmdev_ctx_t *ctx,
                                          iis2dulpx_emb_pin_int_route_t *val);
 /**
   * @brief  routes embedded func interrupt signals on INT 2 pin.[set]
@@ -2876,7 +2876,7 @@ int32_t iis2dulpx_emb_pin_int1_route_get(const stmdev_ctx_t *ctx,
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_emb_pin_int2_route_set(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_set_emb_pin_int2_route(const stmdev_ctx_t *ctx,
                                          const iis2dulpx_emb_pin_int_route_t *val);
 /**
   * @brief  routes embedded func interrupt signals on INT 2 pin.[get]
@@ -2886,7 +2886,7 @@ int32_t iis2dulpx_emb_pin_int2_route_set(const stmdev_ctx_t *ctx,
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_emb_pin_int2_route_get(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_get_emb_pin_int2_route(const stmdev_ctx_t *ctx,
                                          iis2dulpx_emb_pin_int_route_t *val);
 
 typedef enum
@@ -2911,7 +2911,7 @@ typedef struct
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_int_config_set(const stmdev_ctx_t *ctx, const iis2dulpx_int_config_t *val);
+int32_t iis2dulpx_set_int_config(const stmdev_ctx_t *ctx, const iis2dulpx_int_config_t *val);
 
 /**
   * @brief  Interrupt configuration mode.[get]
@@ -2921,7 +2921,7 @@ int32_t iis2dulpx_int_config_set(const stmdev_ctx_t *ctx, const iis2dulpx_int_co
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_int_config_get(const stmdev_ctx_t *ctx, iis2dulpx_int_config_t *val);
+int32_t iis2dulpx_get_int_config(const stmdev_ctx_t *ctx, iis2dulpx_int_config_t *val);
 
 typedef enum
 {
@@ -2937,8 +2937,7 @@ typedef enum
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_embedded_int_cfg_set(const stmdev_ctx_t *ctx,
-                                       iis2dulpx_embedded_int_config_t val);
+int32_t iis2dulpx_set_embedded_int_cfg(const stmdev_ctx_t *ctx, iis2dulpx_embedded_int_config_t val);
 
 /**
   * @brief  Interrupt configuration mode.[get]
@@ -2948,8 +2947,7 @@ int32_t iis2dulpx_embedded_int_cfg_set(const stmdev_ctx_t *ctx,
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_embedded_int_cfg_get(const stmdev_ctx_t *ctx,
-                                       iis2dulpx_embedded_int_config_t *val);
+int32_t iis2dulpx_get_embedded_int_cfg(const stmdev_ctx_t *ctx, iis2dulpx_embedded_int_config_t *val);
 
 typedef enum
 {
@@ -3022,7 +3020,7 @@ typedef struct
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_fifo_mode_set(const stmdev_ctx_t *ctx, iis2dulpx_fifo_mode_t val);
+int32_t iis2dulpx_set_fifo_mode(const stmdev_ctx_t *ctx, iis2dulpx_fifo_mode_t val);
 
 /**
   * @brief  FIFO mode selection.[get]
@@ -3032,7 +3030,7 @@ int32_t iis2dulpx_fifo_mode_set(const stmdev_ctx_t *ctx, iis2dulpx_fifo_mode_t v
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_fifo_mode_get(const stmdev_ctx_t *ctx, iis2dulpx_fifo_mode_t *val);
+int32_t iis2dulpx_get_fifo_mode(const stmdev_ctx_t *ctx, iis2dulpx_fifo_mode_t *val);
 
 /**
   * @brief  FIFO watermark threshold.[set]
@@ -3042,7 +3040,7 @@ int32_t iis2dulpx_fifo_mode_get(const stmdev_ctx_t *ctx, iis2dulpx_fifo_mode_t *
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_fifo_watermark_set(const stmdev_ctx_t *ctx, uint8_t val);
+int32_t iis2dulpx_set_fifo_watermark(const stmdev_ctx_t *ctx, uint8_t val);
 
 /**
   * @brief  FIFO watermark threshold.[get]
@@ -3052,7 +3050,7 @@ int32_t iis2dulpx_fifo_watermark_set(const stmdev_ctx_t *ctx, uint8_t val);
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_fifo_watermark_get(const stmdev_ctx_t *ctx, uint8_t *val);
+int32_t iis2dulpx_get_fifo_watermark(const stmdev_ctx_t *ctx, uint8_t *val);
 
 typedef struct
 {
@@ -3070,7 +3068,7 @@ typedef struct
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_fifo_batch_set(const stmdev_ctx_t *ctx, iis2dulpx_fifo_batch_t val);
+int32_t iis2dulpx_set_fifo_batch(const stmdev_ctx_t *ctx, iis2dulpx_fifo_batch_t val);
 
 /**
   * @brief  FIFO batch.[get]
@@ -3082,7 +3080,7 @@ int32_t iis2dulpx_fifo_batch_set(const stmdev_ctx_t *ctx, iis2dulpx_fifo_batch_t
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_fifo_batch_get(const stmdev_ctx_t *ctx, iis2dulpx_fifo_batch_t *val);
+int32_t iis2dulpx_get_fifo_batch(const stmdev_ctx_t *ctx, iis2dulpx_fifo_batch_t *val);
 
 /**
   * @brief  FIFO stop on wtm.[set]
@@ -3092,7 +3090,7 @@ int32_t iis2dulpx_fifo_batch_get(const stmdev_ctx_t *ctx, iis2dulpx_fifo_batch_t
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_fifo_stop_on_wtm_set(const stmdev_ctx_t *ctx, iis2dulpx_fifo_event_t val);
+int32_t iis2dulpx_set_fifo_stop_on_wtm(const stmdev_ctx_t *ctx, iis2dulpx_fifo_event_t val);
 
 /**
   * @brief  FIFO stop on wtm.[get]
@@ -3102,7 +3100,7 @@ int32_t iis2dulpx_fifo_stop_on_wtm_set(const stmdev_ctx_t *ctx, iis2dulpx_fifo_e
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_fifo_stop_on_wtm_get(const stmdev_ctx_t *ctx, iis2dulpx_fifo_event_t *val);
+int32_t iis2dulpx_get_fifo_stop_on_wtm(const stmdev_ctx_t *ctx, iis2dulpx_fifo_event_t *val);
 
 /**
   * @brief  Number of unread sensor data (TAG + 6 bytes) stored in FIFO.[get]
@@ -3112,8 +3110,8 @@ int32_t iis2dulpx_fifo_stop_on_wtm_get(const stmdev_ctx_t *ctx, iis2dulpx_fifo_e
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_fifo_data_level_get(const stmdev_ctx_t *ctx, uint16_t *val);
-int32_t iis2dulpx_fifo_wtm_flag_get(const stmdev_ctx_t *ctx, uint8_t *val);
+int32_t iis2dulpx_get_fifo_data_level(const stmdev_ctx_t *ctx, uint16_t *val);
+int32_t iis2dulpx_get_fifo_wtm_flag(const stmdev_ctx_t *ctx, uint8_t *val);
 
 typedef enum
 {
@@ -3129,10 +3127,10 @@ typedef enum
   IIS2DULPX_XL_ONLY_2X_TAG_2ND         = 0x1E,
   IIS2DULPX_XL_AND_QVAR                = 0x1F,
 } iis2dulpx_fifo_sensor_tag_t;
-int32_t iis2dulpx_fifo_sensor_tag_get(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_get_fifo_sensor_tag(const stmdev_ctx_t *ctx,
                                       iis2dulpx_fifo_sensor_tag_t *val);
 
-int32_t iis2dulpx_fifo_out_raw_get(const stmdev_ctx_t *ctx, uint8_t *buff);
+int32_t iis2dulpx_get_fifo_out_raw(const stmdev_ctx_t *ctx, uint8_t *buff);
 
 typedef struct
 {
@@ -3170,7 +3168,7 @@ typedef struct
     uint32_t timestamp;
   } cfg_chg;
 } iis2dulpx_fifo_data_t;
-int32_t iis2dulpx_fifo_data_get(const stmdev_ctx_t *ctx, const iis2dulpx_md_t *md,
+int32_t iis2dulpx_get_fifo_data(const stmdev_ctx_t *ctx, const iis2dulpx_md_t *md,
                                 const iis2dulpx_fifo_mode_t *fmd,
                                 iis2dulpx_fifo_data_t *data);
 /**
@@ -3221,7 +3219,7 @@ typedef struct
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_ah_qvar_mode_set(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_set_ah_qvar_mode(const stmdev_ctx_t *ctx,
                                    iis2dulpx_ah_qvar_mode_t val);
 /**
   * @brief  Enables AH_QVAR chain.[get]
@@ -3231,7 +3229,7 @@ int32_t iis2dulpx_ah_qvar_mode_set(const stmdev_ctx_t *ctx,
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_ah_qvar_mode_get(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_get_ah_qvar_mode(const stmdev_ctx_t *ctx,
                                    iis2dulpx_ah_qvar_mode_t *val);
 /**
   * @}
@@ -3260,7 +3258,7 @@ typedef struct
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_stpcnt_mode_set(const stmdev_ctx_t *ctx, iis2dulpx_stpcnt_mode_t val);
+int32_t iis2dulpx_set_stpcnt_mode(const stmdev_ctx_t *ctx, iis2dulpx_stpcnt_mode_t val);
 
 /**
   * @brief  Step counter mode[get]
@@ -3270,7 +3268,7 @@ int32_t iis2dulpx_stpcnt_mode_set(const stmdev_ctx_t *ctx, iis2dulpx_stpcnt_mode
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_stpcnt_mode_get(const stmdev_ctx_t *ctx, iis2dulpx_stpcnt_mode_t *val);
+int32_t iis2dulpx_get_stpcnt_mode(const stmdev_ctx_t *ctx, iis2dulpx_stpcnt_mode_t *val);
 
 /**
   * @brief  Step counter output, number of detected steps.[get]
@@ -3280,7 +3278,7 @@ int32_t iis2dulpx_stpcnt_mode_get(const stmdev_ctx_t *ctx, iis2dulpx_stpcnt_mode
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_stpcnt_steps_get(const stmdev_ctx_t *ctx, uint16_t *val);
+int32_t iis2dulpx_get_stpcnt_steps(const stmdev_ctx_t *ctx, uint16_t *val);
 
 /**
   * @brief  Reset step counter.[set]
@@ -3290,7 +3288,7 @@ int32_t iis2dulpx_stpcnt_steps_get(const stmdev_ctx_t *ctx, uint16_t *val);
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_stpcnt_rst_step_set(const stmdev_ctx_t *ctx);
+int32_t iis2dulpx_set_stpcnt_rst_step(const stmdev_ctx_t *ctx);
 
 /**
   * @brief  Pedometer debounce configuration.[set]
@@ -3300,7 +3298,7 @@ int32_t iis2dulpx_stpcnt_rst_step_set(const stmdev_ctx_t *ctx);
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_stpcnt_debounce_set(const stmdev_ctx_t *ctx, uint8_t val);
+int32_t iis2dulpx_set_stpcnt_debounce(const stmdev_ctx_t *ctx, uint8_t val);
 /**
   * @brief  Pedometer debounce configuration.[get]
   *
@@ -3309,7 +3307,7 @@ int32_t iis2dulpx_stpcnt_debounce_set(const stmdev_ctx_t *ctx, uint8_t val);
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_stpcnt_debounce_get(const stmdev_ctx_t *ctx, uint8_t *val);
+int32_t iis2dulpx_get_stpcnt_debounce(const stmdev_ctx_t *ctx, uint8_t *val);
 
 /**
   * @brief  Time period register for step detection on delta time.[set]
@@ -3319,7 +3317,7 @@ int32_t iis2dulpx_stpcnt_debounce_get(const stmdev_ctx_t *ctx, uint8_t *val);
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_stpcnt_period_set(const stmdev_ctx_t *ctx, uint16_t val);
+int32_t iis2dulpx_set_stpcnt_period(const stmdev_ctx_t *ctx, uint16_t val);
 
 /**
   * @brief  Time period register for step detection on delta time.[get]
@@ -3329,7 +3327,7 @@ int32_t iis2dulpx_stpcnt_period_set(const stmdev_ctx_t *ctx, uint16_t val);
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_stpcnt_period_get(const stmdev_ctx_t *ctx, uint16_t *val);
+int32_t iis2dulpx_get_stpcnt_period(const stmdev_ctx_t *ctx, uint16_t *val);
 
 typedef struct
 {
@@ -3345,7 +3343,7 @@ typedef struct
   * @param  val      iis2dulpx_smart_power_cfg_t structure.
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   */
-int32_t iis2dulpx_smart_power_set(const stmdev_ctx_t *ctx, iis2dulpx_smart_power_cfg_t val);
+int32_t iis2dulpx_set_smart_power(const stmdev_ctx_t *ctx, iis2dulpx_smart_power_cfg_t val);
 
 /**
   * @brief  smart_power functionality configuration.[get]
@@ -3354,7 +3352,7 @@ int32_t iis2dulpx_smart_power_set(const stmdev_ctx_t *ctx, iis2dulpx_smart_power
   * @param  val      iis2dulpx_smart_power_cfg_t structure.
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   */
-int32_t iis2dulpx_smart_power_get(const stmdev_ctx_t *ctx, iis2dulpx_smart_power_cfg_t *val);
+int32_t iis2dulpx_get_smart_power(const stmdev_ctx_t *ctx, iis2dulpx_smart_power_cfg_t *val);
 
 /**
   * @}
@@ -3375,7 +3373,7 @@ int32_t iis2dulpx_smart_power_get(const stmdev_ctx_t *ctx, iis2dulpx_smart_power
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_tilt_mode_set(const stmdev_ctx_t *ctx, uint8_t val);
+int32_t iis2dulpx_set_tilt_mode(const stmdev_ctx_t *ctx, uint8_t val);
 
 /**
   * @brief  Tilt calculation.[get]
@@ -3385,7 +3383,7 @@ int32_t iis2dulpx_tilt_mode_set(const stmdev_ctx_t *ctx, uint8_t val);
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_tilt_mode_get(const stmdev_ctx_t *ctx, uint8_t *val);
+int32_t iis2dulpx_get_tilt_mode(const stmdev_ctx_t *ctx, uint8_t *val);
 /**
   * @}
   *
@@ -3405,7 +3403,7 @@ int32_t iis2dulpx_tilt_mode_get(const stmdev_ctx_t *ctx, uint8_t *val);
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_sigmot_mode_set(const stmdev_ctx_t *ctx, uint8_t val);
+int32_t iis2dulpx_set_sigmot_mode(const stmdev_ctx_t *ctx, uint8_t val);
 
 /**
   * @brief  Enables significant motion detection function.[get]
@@ -3415,7 +3413,7 @@ int32_t iis2dulpx_sigmot_mode_set(const stmdev_ctx_t *ctx, uint8_t val);
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_sigmot_mode_get(const stmdev_ctx_t *ctx, uint8_t *val);
+int32_t iis2dulpx_get_sigmot_mode(const stmdev_ctx_t *ctx, uint8_t *val);
 
 /**
   * @}
@@ -3436,7 +3434,7 @@ int32_t iis2dulpx_sigmot_mode_get(const stmdev_ctx_t *ctx, uint8_t *val);
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_ff_duration_set(const stmdev_ctx_t *ctx, uint8_t val);
+int32_t iis2dulpx_set_ff_duration(const stmdev_ctx_t *ctx, uint8_t val);
 
 /**
   * @brief  Time windows configuration for Free Fall detection 1 LSB = 1/ODR_XL time[get]
@@ -3446,7 +3444,7 @@ int32_t iis2dulpx_ff_duration_set(const stmdev_ctx_t *ctx, uint8_t val);
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_ff_duration_get(const stmdev_ctx_t *ctx, uint8_t *val);
+int32_t iis2dulpx_get_ff_duration(const stmdev_ctx_t *ctx, uint8_t *val);
 
 typedef enum
 {
@@ -3468,7 +3466,7 @@ typedef enum
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_ff_thresholds_set(const stmdev_ctx_t *ctx, iis2dulpx_ff_thresholds_t val);
+int32_t iis2dulpx_set_ff_thresholds(const stmdev_ctx_t *ctx, iis2dulpx_ff_thresholds_t val);
 
 /**
   * @brief  Free fall threshold setting.[get]
@@ -3478,7 +3476,7 @@ int32_t iis2dulpx_ff_thresholds_set(const stmdev_ctx_t *ctx, iis2dulpx_ff_thresh
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_ff_thresholds_get(const stmdev_ctx_t *ctx, iis2dulpx_ff_thresholds_t *val);
+int32_t iis2dulpx_get_ff_thresholds(const stmdev_ctx_t *ctx, iis2dulpx_ff_thresholds_t *val);
 
 typedef enum
 {
@@ -3519,7 +3517,7 @@ typedef struct
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_sixd_config_set(const stmdev_ctx_t *ctx, iis2dulpx_sixd_config_t val);
+int32_t iis2dulpx_set_sixd_config(const stmdev_ctx_t *ctx, iis2dulpx_sixd_config_t val);
 
 /**
   * @brief  configuration for 4D/6D function.[get]
@@ -3529,7 +3527,7 @@ int32_t iis2dulpx_sixd_config_set(const stmdev_ctx_t *ctx, iis2dulpx_sixd_config
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_sixd_config_get(const stmdev_ctx_t *ctx, iis2dulpx_sixd_config_t *val);
+int32_t iis2dulpx_get_sixd_config(const stmdev_ctx_t *ctx, iis2dulpx_sixd_config_t *val);
 
 typedef enum
 {
@@ -3585,7 +3583,7 @@ typedef struct
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_wakeup_config_set(const stmdev_ctx_t *ctx, iis2dulpx_wakeup_config_t val);
+int32_t iis2dulpx_set_wakeup_config(const stmdev_ctx_t *ctx, iis2dulpx_wakeup_config_t val);
 
 /**
   * @brief  configuration for wakeup function.[get]
@@ -3595,7 +3593,7 @@ int32_t iis2dulpx_wakeup_config_set(const stmdev_ctx_t *ctx, iis2dulpx_wakeup_co
   * @retval          interface status (MANDATORY: return 0 -> no Error)
   *
   */
-int32_t iis2dulpx_wakeup_config_get(const stmdev_ctx_t *ctx, iis2dulpx_wakeup_config_t *val);
+int32_t iis2dulpx_get_wakeup_config(const stmdev_ctx_t *ctx, iis2dulpx_wakeup_config_t *val);
 
 /**
   * @}
@@ -3638,8 +3636,8 @@ typedef struct
 } iis2dulpx_tap_config_t;
 
 
-int32_t iis2dulpx_tap_config_set(const stmdev_ctx_t *ctx, iis2dulpx_tap_config_t val);
-int32_t iis2dulpx_tap_config_get(const stmdev_ctx_t *ctx, iis2dulpx_tap_config_t *val);
+int32_t iis2dulpx_set_tap_config(const stmdev_ctx_t *ctx, iis2dulpx_tap_config_t val);
+int32_t iis2dulpx_get_tap_config(const stmdev_ctx_t *ctx, iis2dulpx_tap_config_t *val);
 /**
   * @}
   *
@@ -3661,7 +3659,7 @@ int32_t iis2dulpx_tap_config_get(const stmdev_ctx_t *ctx, iis2dulpx_tap_config_t
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_timestamp_set(const stmdev_ctx_t *ctx, uint8_t val);
+int32_t iis2dulpx_set_timestamp(const stmdev_ctx_t *ctx, uint8_t val);
 
 /**
   * @brief  Enables timestamp counter.[get]
@@ -3671,7 +3669,7 @@ int32_t iis2dulpx_timestamp_set(const stmdev_ctx_t *ctx, uint8_t val);
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_timestamp_get(const stmdev_ctx_t *ctx, uint8_t *val);
+int32_t iis2dulpx_get_timestamp(const stmdev_ctx_t *ctx, uint8_t *val);
 
 /**
   * @brief  Timestamp first data output register (r).
@@ -3683,7 +3681,7 @@ int32_t iis2dulpx_timestamp_get(const stmdev_ctx_t *ctx, uint8_t *val);
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_timestamp_raw_get(const stmdev_ctx_t *ctx, uint32_t *val);
+int32_t iis2dulpx_get_timestamp_raw(const stmdev_ctx_t *ctx, uint32_t *val);
 
 /**
   * @}
@@ -3706,7 +3704,7 @@ int32_t iis2dulpx_timestamp_raw_get(const stmdev_ctx_t *ctx, uint32_t *val);
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_long_cnt_flag_data_ready_get(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_get_long_cnt_flag_data_ready(const stmdev_ctx_t *ctx,
                                                uint8_t *val);
 
 /**
@@ -3717,7 +3715,7 @@ int32_t iis2dulpx_long_cnt_flag_data_ready_get(const stmdev_ctx_t *ctx,
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_emb_fsm_en_set(const stmdev_ctx_t *ctx, uint8_t val);
+int32_t iis2dulpx_set_emb_fsm_en(const stmdev_ctx_t *ctx, uint8_t val);
 
 /**
   * @brief  Embedded final state machine functions mode.[get]
@@ -3727,7 +3725,7 @@ int32_t iis2dulpx_emb_fsm_en_set(const stmdev_ctx_t *ctx, uint8_t val);
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_emb_fsm_en_get(const stmdev_ctx_t *ctx, uint8_t *val);
+int32_t iis2dulpx_get_emb_fsm_en(const stmdev_ctx_t *ctx, uint8_t *val);
 
 typedef struct
 {
@@ -3742,7 +3740,7 @@ typedef struct
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_fsm_enable_set(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_set_fsm_enable(const stmdev_ctx_t *ctx,
                                  iis2dulpx_emb_fsm_enable_t *val);
 
 /**
@@ -3753,7 +3751,7 @@ int32_t iis2dulpx_fsm_enable_set(const stmdev_ctx_t *ctx,
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_fsm_enable_get(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_get_fsm_enable(const stmdev_ctx_t *ctx,
                                  iis2dulpx_emb_fsm_enable_t *val);
 
 /**
@@ -3765,7 +3763,7 @@ int32_t iis2dulpx_fsm_enable_get(const stmdev_ctx_t *ctx,
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_long_cnt_set(const stmdev_ctx_t *ctx, uint16_t val);
+int32_t iis2dulpx_set_long_cnt(const stmdev_ctx_t *ctx, uint16_t val);
 
 /**
   * @brief  FSM long counter status register. Long counter value is an
@@ -3776,7 +3774,7 @@ int32_t iis2dulpx_long_cnt_set(const stmdev_ctx_t *ctx, uint16_t val);
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_long_cnt_get(const stmdev_ctx_t *ctx, uint16_t *val);
+int32_t iis2dulpx_get_long_cnt(const stmdev_ctx_t *ctx, uint16_t *val);
 
 /**
   * @brief  FSM status.[get]
@@ -3785,7 +3783,7 @@ int32_t iis2dulpx_long_cnt_get(const stmdev_ctx_t *ctx, uint16_t *val);
   * @param  val      register FSM_STATUS_MAINPAGE
   *
   */
-int32_t iis2dulpx_fsm_status_get(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_get_fsm_status(const stmdev_ctx_t *ctx,
                                  iis2dulpx_fsm_status_mainpage_t *val);
 
 /**
@@ -3796,7 +3794,7 @@ int32_t iis2dulpx_fsm_status_get(const stmdev_ctx_t *ctx,
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_fsm_out_get(const stmdev_ctx_t *ctx, uint8_t *val);
+int32_t iis2dulpx_get_fsm_out(const stmdev_ctx_t *ctx, uint8_t *val);
 
 typedef enum
 {
@@ -3817,7 +3815,7 @@ typedef enum
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_fsm_data_rate_set(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_set_fsm_data_rate(const stmdev_ctx_t *ctx,
                                     iis2dulpx_fsm_val_odr_t val);
 
 /**
@@ -3828,7 +3826,7 @@ int32_t iis2dulpx_fsm_data_rate_set(const stmdev_ctx_t *ctx,
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_fsm_data_rate_get(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_get_fsm_data_rate(const stmdev_ctx_t *ctx,
                                     iis2dulpx_fsm_val_odr_t *val);
 
 /**
@@ -3839,7 +3837,7 @@ int32_t iis2dulpx_fsm_data_rate_get(const stmdev_ctx_t *ctx,
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_fsm_init_set(const stmdev_ctx_t *ctx, uint8_t val);
+int32_t iis2dulpx_set_fsm_init(const stmdev_ctx_t *ctx, uint8_t val);
 
 /**
   * @brief  FSM initialization request.[get]
@@ -3849,7 +3847,7 @@ int32_t iis2dulpx_fsm_init_set(const stmdev_ctx_t *ctx, uint8_t val);
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_fsm_init_get(const stmdev_ctx_t *ctx, uint8_t *val);
+int32_t iis2dulpx_get_fsm_init(const stmdev_ctx_t *ctx, uint8_t *val);
 
 /**
   * @brief  FSM FIFO en bit.[set]
@@ -3859,7 +3857,7 @@ int32_t iis2dulpx_fsm_init_get(const stmdev_ctx_t *ctx, uint8_t *val);
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_fsm_fifo_en_set(const stmdev_ctx_t *ctx, uint8_t val);
+int32_t iis2dulpx_set_fsm_fifo_en(const stmdev_ctx_t *ctx, uint8_t val);
 
 /**
   * @brief  FSM FIFO en bit.[get]
@@ -3869,7 +3867,7 @@ int32_t iis2dulpx_fsm_fifo_en_set(const stmdev_ctx_t *ctx, uint8_t val);
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_fsm_fifo_en_get(const stmdev_ctx_t *ctx, uint8_t *val);
+int32_t iis2dulpx_get_fsm_fifo_en(const stmdev_ctx_t *ctx, uint8_t *val);
 
 /**
   * @brief  FSM long counter timeout register (r/w). The long counter
@@ -3882,7 +3880,7 @@ int32_t iis2dulpx_fsm_fifo_en_get(const stmdev_ctx_t *ctx, uint8_t *val);
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_long_cnt_int_value_set(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_set_long_cnt_int_value(const stmdev_ctx_t *ctx,
                                          uint16_t val);
 
 /**
@@ -3896,7 +3894,7 @@ int32_t iis2dulpx_long_cnt_int_value_set(const stmdev_ctx_t *ctx,
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_long_cnt_int_value_get(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_get_long_cnt_int_value(const stmdev_ctx_t *ctx,
                                          uint16_t *val);
 
 /**
@@ -3907,7 +3905,7 @@ int32_t iis2dulpx_long_cnt_int_value_get(const stmdev_ctx_t *ctx,
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_fsm_programs_num_set(const stmdev_ctx_t *ctx, uint8_t val);
+int32_t iis2dulpx_set_fsm_programs_num(const stmdev_ctx_t *ctx, uint8_t val);
 
 /**
   * @brief  FSM number of programs register.[get]
@@ -3917,7 +3915,7 @@ int32_t iis2dulpx_fsm_programs_num_set(const stmdev_ctx_t *ctx, uint8_t val);
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_fsm_programs_num_get(const stmdev_ctx_t *ctx, uint8_t *val);
+int32_t iis2dulpx_get_fsm_programs_num(const stmdev_ctx_t *ctx, uint8_t *val);
 
 /**
   * @brief  FSM start address register (r/w). First available address is
@@ -3928,7 +3926,7 @@ int32_t iis2dulpx_fsm_programs_num_get(const stmdev_ctx_t *ctx, uint8_t *val);
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_fsm_start_address_set(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_set_fsm_start_address(const stmdev_ctx_t *ctx,
                                         uint16_t val);
 
 /**
@@ -3940,7 +3938,7 @@ int32_t iis2dulpx_fsm_start_address_set(const stmdev_ctx_t *ctx,
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_fsm_start_address_get(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_get_fsm_start_address(const stmdev_ctx_t *ctx,
                                         uint16_t *val);
 
 /**
@@ -3972,7 +3970,7 @@ typedef enum
   *                  in EMB_FUNC_INIT_A
   *
   */
-int32_t iis2dulpx_mlc_set(const stmdev_ctx_t *ctx, iis2dulpx_mlc_mode_t val);
+int32_t iis2dulpx_set_mlc(const stmdev_ctx_t *ctx, iis2dulpx_mlc_mode_t val);
 
 /**
   * @brief  Enable Machine Learning Core.[get]
@@ -3983,7 +3981,7 @@ int32_t iis2dulpx_mlc_set(const stmdev_ctx_t *ctx, iis2dulpx_mlc_mode_t val);
   *                  in EMB_FUNC_INIT_A
   *
   */
-int32_t iis2dulpx_mlc_get(const stmdev_ctx_t *ctx, iis2dulpx_mlc_mode_t *val);
+int32_t iis2dulpx_get_mlc(const stmdev_ctx_t *ctx, iis2dulpx_mlc_mode_t *val);
 
 /**
   * @brief  Machine Learning Core status register[get]
@@ -3992,7 +3990,7 @@ int32_t iis2dulpx_mlc_get(const stmdev_ctx_t *ctx, iis2dulpx_mlc_mode_t *val);
   * @param  val      register MLC_STATUS_MAINPAGE
   *
   */
-int32_t iis2dulpx_mlc_status_get(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_get_mlc_status(const stmdev_ctx_t *ctx,
                                  iis2dulpx_mlc_status_mainpage_t *val);
 
 /**
@@ -4002,7 +4000,7 @@ int32_t iis2dulpx_mlc_status_get(const stmdev_ctx_t *ctx,
   * @param  uint8_t * : buffer that stores data read
   *
   */
-int32_t iis2dulpx_mlc_out_get(const stmdev_ctx_t *ctx, uint8_t *buff);
+int32_t iis2dulpx_get_mlc_out(const stmdev_ctx_t *ctx, uint8_t *buff);
 
 typedef enum
 {
@@ -4021,7 +4019,7 @@ typedef enum
   *                  reg EMB_FUNC_ODR_CFG_C
   *
   */
-int32_t iis2dulpx_mlc_data_rate_set(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_set_mlc_data_rate(const stmdev_ctx_t *ctx,
                                     iis2dulpx_mlc_odr_val_t val);
 
 /**
@@ -4032,7 +4030,7 @@ int32_t iis2dulpx_mlc_data_rate_set(const stmdev_ctx_t *ctx,
   *                  reg EMB_FUNC_ODR_CFG_C
   *
   */
-int32_t iis2dulpx_mlc_data_rate_get(const stmdev_ctx_t *ctx,
+int32_t iis2dulpx_get_mlc_data_rate(const stmdev_ctx_t *ctx,
                                     iis2dulpx_mlc_odr_val_t *val);
 
 /**
@@ -4043,7 +4041,7 @@ int32_t iis2dulpx_mlc_data_rate_get(const stmdev_ctx_t *ctx,
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_mlc_fifo_en_set(const stmdev_ctx_t *ctx, uint8_t val);
+int32_t iis2dulpx_set_mlc_fifo_en(const stmdev_ctx_t *ctx, uint8_t val);
 
 /**
   * @brief  MLC FIFO en bit.[get]
@@ -4053,7 +4051,7 @@ int32_t iis2dulpx_mlc_fifo_en_set(const stmdev_ctx_t *ctx, uint8_t val);
   * @retval        Interface status (MANDATORY: return 0 -> no Error).
   *
   */
-int32_t iis2dulpx_mlc_fifo_en_get(const stmdev_ctx_t *ctx, uint8_t *val);
+int32_t iis2dulpx_get_mlc_fifo_en(const stmdev_ctx_t *ctx, uint8_t *val);
 
 /**
   * @}
