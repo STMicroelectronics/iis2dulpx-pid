@@ -30,7 +30,20 @@ This directory contains the IIS2DULPX component drivers.
 # Update history
 
 ::: {.collapse}
-<input type="checkbox" id="collapse-section10" checked aria-hidden="true">
+<input type="checkbox" id="collapse-section11" checked aria-hidden="true">
+<label for="collapse-section11" aria-hidden="true">V5.0.0 / 01-Dec-2026</label>
+<div>
+
+## Main changes
+
+- Fix MISRA errors
+- API names: move get/set suffix just after the sensor name
+
+##
+
+</div>
+
+<input type="checkbox" id="collapse-section10" aria-hidden="true">
 <label for="collapse-section10" aria-hidden="true">V4.1.2 / 08-Oct-2026</label>
 <div>
 
