@@ -19,16 +19,45 @@
 #include <string.h>
 #include "iis2dulpx_reg.h"
 
-int32_t __weak iis2dulpx_read_reg(const stmdev_ctx_t *ctx, uint8_t reg, uint8_t *data,
-                                  uint16_t len)
+static int16_t iis2dulpx_decode_le_i16(uint8_t low, uint8_t high)
+{
+  int32_t decoded = (int32_t)high;
+
+  if (decoded >= 128)
+  {
+    decoded -= 256;
+  }
+
+  decoded = (decoded * 256) + (int32_t)low;
+
+  return (int16_t)decoded;
+}
+
+static int16_t iis2dulpx_decode_fifo_i12(uint16_t bits)
+{
+  uint16_t raw = bits & 0x0FFFU;
+  int32_t decoded = (int32_t)raw;
+
+  if (decoded >= 2048)
+  {
+    decoded -= 4096;
+  }
+
+  decoded *= 16;
+
+  return (int16_t)decoded;
+}
+
+int32_t IIS2DULPX_WEAK iis2dulpx_read_reg(const stmdev_ctx_t *ctx, uint8_t reg, uint8_t *data,
+                                          uint16_t len)
 {
   if (ctx == NULL) { return -1; }
 
   return ctx->read_reg(ctx->handle, reg, data, len);
 }
 
-int32_t __weak iis2dulpx_write_reg(const stmdev_ctx_t *ctx, uint8_t reg, uint8_t *data,
-                                   uint16_t len)
+int32_t IIS2DULPX_WEAK iis2dulpx_write_reg(const stmdev_ctx_t *ctx, uint8_t reg, const uint8_t *data,
+                                           uint16_t len)
 {
   if (ctx == NULL) { return -1; }
 
@@ -283,11 +312,11 @@ int32_t iis2dulpx_get_data_ready_mode(const stmdev_ctx_t *ctx, iis2dulpx_data_re
 
   switch ((ctrl1.drdy_pulsed))
   {
-    case 0x0:
+    case 0x0U:
       *val = IIS2DULPX_DRDY_LATCHED;
       break;
 
-    case 0x1:
+    case 0x1U:
       *val = IIS2DULPX_DRDY_PULSED;
       break;
 
@@ -328,12 +357,15 @@ int32_t iis2dulpx_set_mode(const stmdev_ctx_t *ctx, const iis2dulpx_md_t *val)
         case IIS2DULPX_ODR_div_2:
         case IIS2DULPX_ODR_div_4:
         case IIS2DULPX_ODR_div_8:
-        default:
           /* value not allowed */
           ret = -1;
           break;
         case IIS2DULPX_ODR_div_16:
           ctrl5.bw = 0x3U;
+          break;
+        default:
+          /* value not allowed */
+          ret = -1;
           break;
       }
       break;
@@ -342,7 +374,6 @@ int32_t iis2dulpx_set_mode(const stmdev_ctx_t *ctx, const iis2dulpx_md_t *val)
       {
         case IIS2DULPX_ODR_div_2:
         case IIS2DULPX_ODR_div_4:
-        default:
           /* value not allowed */
           ret = -1;
           break;
@@ -352,13 +383,16 @@ int32_t iis2dulpx_set_mode(const stmdev_ctx_t *ctx, const iis2dulpx_md_t *val)
         case IIS2DULPX_ODR_div_16:
           ctrl5.bw = 0x3U;
           break;
+        default:
+          /* value not allowed */
+          ret = -1;
+          break;
       }
       break;
     case IIS2DULPX_25Hz_LP:
       switch (val->bw)
       {
         case IIS2DULPX_ODR_div_2:
-        default:
           /* value not allowed */
           ret = -1;
           break;
@@ -370,6 +404,10 @@ int32_t iis2dulpx_set_mode(const stmdev_ctx_t *ctx, const iis2dulpx_md_t *val)
           break;
         case IIS2DULPX_ODR_div_16:
           ctrl5.bw = 0x3U;
+          break;
+        default:
+          /* value not allowed */
+          ret = -1;
           break;
       }
       break;
@@ -390,6 +428,8 @@ int32_t iis2dulpx_set_mode(const stmdev_ctx_t *ctx, const iis2dulpx_md_t *val)
     case IIS2DULPX_200Hz_HP:
     case IIS2DULPX_400Hz_HP:
     case IIS2DULPX_800Hz_HP:
+      ctrl5.bw = (uint8_t)val->bw & 0x03U;
+      break;
     default:
       ctrl5.bw = (uint8_t)val->bw & 0x03U;
       break;
@@ -402,7 +442,14 @@ int32_t iis2dulpx_set_mode(const stmdev_ctx_t *ctx, const iis2dulpx_md_t *val)
 
   ret = iis2dulpx_read_reg(ctx, IIS2DULPX_CTRL3, (uint8_t *)&ctrl3, 1);
 
-  ctrl3.hp_en = (((uint8_t)val->odr & 0x30U) == 0x10U) ? 1U : 0U;
+  if (((uint8_t)val->odr & 0x30U) == 0x10U)
+  {
+    ctrl3.hp_en = 1U;
+  }
+  else
+  {
+    ctrl3.hp_en = 0U;
+  }
 
   if (ret == 0)
   {
@@ -426,46 +473,46 @@ int32_t iis2dulpx_get_mode(const stmdev_ctx_t *ctx, iis2dulpx_md_t *val)
 
   switch (ctrl5.odr)
   {
-    case 0x00:
+    case 0x00U:
       val->odr = IIS2DULPX_OFF;
       break;
-    case 0x01:
+    case 0x01U:
       val->odr = IIS2DULPX_1Hz6_ULP;
       break;
-    case 0x02:
+    case 0x02U:
       val->odr = IIS2DULPX_3Hz_ULP;
       break;
-    case 0x03:
+    case 0x03U:
       val->odr = IIS2DULPX_25Hz_ULP;
       break;
-    case 0x04:
+    case 0x04U:
       val->odr = (ctrl3.hp_en == 0x1U) ? IIS2DULPX_6Hz_HP : IIS2DULPX_6Hz_LP;
       break;
-    case 0x05:
+    case 0x05U:
       val->odr = (ctrl3.hp_en == 0x1U) ? IIS2DULPX_12Hz5_HP : IIS2DULPX_12Hz5_LP;
       break;
-    case 0x06:
+    case 0x06U:
       val->odr = (ctrl3.hp_en == 0x1U) ? IIS2DULPX_25Hz_HP : IIS2DULPX_25Hz_LP;
       break;
-    case 0x07:
+    case 0x07U:
       val->odr = (ctrl3.hp_en == 0x1U) ? IIS2DULPX_50Hz_HP : IIS2DULPX_50Hz_LP;
       break;
-    case 0x08:
+    case 0x08U:
       val->odr = (ctrl3.hp_en == 0x1U) ? IIS2DULPX_100Hz_HP : IIS2DULPX_100Hz_LP;
       break;
-    case 0x09:
+    case 0x09U:
       val->odr = (ctrl3.hp_en == 0x1U) ? IIS2DULPX_200Hz_HP : IIS2DULPX_200Hz_LP;
       break;
-    case 0x0A:
+    case 0x0AU:
       val->odr = (ctrl3.hp_en == 0x1U) ? IIS2DULPX_400Hz_HP : IIS2DULPX_400Hz_LP;
       break;
-    case 0x0B:
+    case 0x0BU:
       val->odr = (ctrl3.hp_en == 0x1U) ? IIS2DULPX_800Hz_HP : IIS2DULPX_800Hz_LP;
       break;
-    case 0xe:
+    case 0xeU:
       val->odr = IIS2DULPX_TRIG_PIN;
       break;
-    case 0xf:
+    case 0xfU:
       val->odr = IIS2DULPX_TRIG_SW;
       break;
     default:
@@ -475,16 +522,16 @@ int32_t iis2dulpx_get_mode(const stmdev_ctx_t *ctx, iis2dulpx_md_t *val)
 
   switch (ctrl5.fs)
   {
-    case 0:
+    case 0U:
       val->fs = IIS2DULPX_2g;
       break;
-    case 1:
+    case 1U:
       val->fs = IIS2DULPX_4g;
       break;
-    case 2:
+    case 2U:
       val->fs = IIS2DULPX_8g;
       break;
-    case 3:
+    case 3U:
       val->fs = IIS2DULPX_16g;
       break;
     default:
@@ -494,16 +541,16 @@ int32_t iis2dulpx_get_mode(const stmdev_ctx_t *ctx, iis2dulpx_md_t *val)
 
   switch (ctrl5.bw)
   {
-    case 0:
+    case 0U:
       val->bw = IIS2DULPX_ODR_div_2;
       break;
-    case 1:
+    case 1U:
       val->bw = IIS2DULPX_ODR_div_4;
       break;
-    case 2:
+    case 2U:
       val->bw = IIS2DULPX_ODR_div_8;
       break;
-    case 3:
+    case 3U:
       val->bw = IIS2DULPX_ODR_div_16;
       break;
     default:
@@ -582,7 +629,14 @@ int32_t iis2dulpx_set_disable_hard_reset_from_cs(const stmdev_ctx_t *ctx, uint8_
   int32_t ret = 0;
 
   ret = iis2dulpx_read_reg(ctx, IIS2DULPX_FIFO_CTRL, (uint8_t *)&fifo_ctrl, 1);
-  fifo_ctrl.dis_hard_rst_cs = (val == 1U) ? PROPERTY_ENABLE : PROPERTY_DISABLE;
+  if (val == 1U)
+  {
+    fifo_ctrl.dis_hard_rst_cs = PROPERTY_ENABLE;
+  }
+  else
+  {
+    fifo_ctrl.dis_hard_rst_cs = PROPERTY_DISABLE;
+  }
   if (ret == 0)
   {
     ret += iis2dulpx_write_reg(ctx, IIS2DULPX_FIFO_CTRL, (uint8_t *)&fifo_ctrl, 1);
@@ -682,7 +736,7 @@ int32_t iis2dulpx_get_xl_data(const stmdev_ctx_t *ctx, const iis2dulpx_md_t *md,
   j = 0U;
   for (i = 0U; i < 3U; i++)
   {
-    data->raw[i] = (int16_t)(buff[j] | (uint16_t)buff[j + 1U] << 8);
+    data->raw[i] = iis2dulpx_decode_le_i16(buff[j], buff[j + 1U]);
     j += 2U;
     switch (md->fs)
     {
@@ -717,7 +771,7 @@ int32_t iis2dulpx_get_outt_data(const stmdev_ctx_t *ctx,
 
   if (ret != 0) { return ret; }
 
-  data->heat.raw = (int16_t)(buff[0] | ((uint16_t)buff[1U] << 8));
+  data->heat.raw = iis2dulpx_decode_le_i16(buff[0], buff[1U]);
   /* temperature conversion */
   data->heat.deg_c = iis2dulpx_from_lsb_to_celsius(data->heat.raw);
 
@@ -735,7 +789,7 @@ int32_t iis2dulpx_get_ah_qvar_data(const stmdev_ctx_t *ctx,
 
   if (ret != 0) { return ret; }
 
-  data->raw = (int16_t)(buff[1U] | (uint16_t)buff[2U] << 8);
+  data->raw = iis2dulpx_decode_le_i16(buff[1U], buff[2U]);
 
   data->mv = iis2dulpx_from_lsb_to_mv(data->raw);
   return ret;
@@ -754,18 +808,20 @@ int32_t iis2dulpx_set_self_test_sign(const stmdev_ctx_t *ctx, iis2dulpx_xl_self_
   switch (val)
   {
     case IIS2DULPX_XL_ST_POSITIVE:
-      ctrl3.st_sign_x = 1;
-      ctrl3.st_sign_y = 1;
-      wkup_dur.st_sign_z = 0;
+      ctrl3.st_sign_x = 1U;
+      ctrl3.st_sign_y = 1U;
+      wkup_dur.st_sign_z = 0U;
       break;
 
     case IIS2DULPX_XL_ST_NEGATIVE:
-      ctrl3.st_sign_x = 0;
-      ctrl3.st_sign_y = 0;
-      wkup_dur.st_sign_z = 1;
+      ctrl3.st_sign_x = 0U;
+      ctrl3.st_sign_y = 0U;
+      wkup_dur.st_sign_z = 1U;
       break;
 
     case IIS2DULPX_XL_ST_DISABLE:
+      ret = -1;
+      break;
     default:
       ret = -1;
       break;
@@ -805,7 +861,7 @@ int32_t iis2dulpx_self_test_stop(const stmdev_ctx_t *ctx)
   ret = iis2dulpx_read_reg(ctx, IIS2DULPX_SELF_TEST, (uint8_t *)&self_test, 1);
   if (ret == 0)
   {
-    self_test.st = 0;
+    self_test.st = 0U;
     ret = iis2dulpx_write_reg(ctx, IIS2DULPX_SELF_TEST, (uint8_t *)&self_test, 1);
   }
   return ret;
@@ -843,19 +899,21 @@ int32_t iis2dulpx_get_i3c_configure(const stmdev_ctx_t *ctx, iis2dulpx_i3c_cfg_t
 
   switch (i3c_cfg.bus_act_sel)
   {
-    case 0x00:
+    case 0x00U:
       val->bus_act_sel = IIS2DULPX_I3C_BUS_AVAIL_TIME_20US;
       break;
 
-    case 0x01:
+    case 0x01U:
       val->bus_act_sel = IIS2DULPX_I3C_BUS_AVAIL_TIME_50US;
       break;
 
-    case 0x02:
+    case 0x02U:
       val->bus_act_sel = IIS2DULPX_I3C_BUS_AVAIL_TIME_1MS;
       break;
 
-    case 0x03:
+    case 0x03U:
+      val->bus_act_sel = IIS2DULPX_I3C_BUS_AVAIL_TIME_25MS;
+      break;
     default:
       val->bus_act_sel = IIS2DULPX_I3C_BUS_AVAIL_TIME_25MS;
       break;
@@ -926,11 +984,11 @@ int32_t iis2dulpx_get_mem_bank(const stmdev_ctx_t *ctx, iis2dulpx_mem_bank_t *va
 
   switch ((func_cfg_access.emb_func_reg_access))
   {
-    case 0x0:
+    case 0x0U:
       *val = IIS2DULPX_MAIN_MEM_BANK;
       break;
 
-    case 0x1:
+    case 0x1U:
       *val = IIS2DULPX_EMBED_FUNC_MEM_BANK;
       break;
 
@@ -1009,7 +1067,7 @@ exit:
   return ret;
 }
 
-int32_t iis2dulpx_ln_pg_write(const stmdev_ctx_t *ctx, uint16_t address, uint8_t *buf, uint8_t len)
+int32_t iis2dulpx_ln_pg_write(const stmdev_ctx_t *ctx, uint16_t address, const uint8_t *buf, uint8_t len)
 {
   iis2dulpx_page_address_t page_address = {0};
   iis2dulpx_page_sel_t page_sel = {0};
@@ -1019,7 +1077,7 @@ int32_t iis2dulpx_ln_pg_write(const stmdev_ctx_t *ctx, uint16_t address, uint8_t
   int32_t ret = 0;
   uint8_t i = 0;
 
-  msb = ((uint8_t)(address >> 8) & 0x0FU);
+  msb = ((uint8_t)(address >> 8U) & 0x0FU);
   lsb = (uint8_t)address & 0xFFU;
 
   ret = iis2dulpx_set_mem_bank(ctx, IIS2DULPX_EMBED_FUNC_MEM_BANK);
@@ -1094,7 +1152,7 @@ int32_t iis2dulpx_ln_pg_read(const stmdev_ctx_t *ctx, uint16_t address, uint8_t 
   int32_t ret = 0;
   uint8_t i = 0;
 
-  msb = ((uint8_t)(address >> 8) & 0x0FU);
+  msb = ((uint8_t)(address >> 8U) & 0x0FU);
   lsb = (uint8_t)address & 0xFFU;
 
   ret = iis2dulpx_set_mem_bank(ctx, IIS2DULPX_EMBED_FUNC_MEM_BANK);
@@ -1208,12 +1266,12 @@ int32_t iis2dulpx_set_pin_conf(const stmdev_ctx_t *ctx, const iis2dulpx_pin_conf
 
   if (ret == 0)
   {
-    pin_ctrl.cs_pu_dis = ~val->cs_pull_up;
-    pin_ctrl.pd_dis_int1 = ~val->int1_pull_down;
-    pin_ctrl.pd_dis_int2 = ~val->int2_pull_down;
+    pin_ctrl.cs_pu_dis = (((uint8_t)val->cs_pull_up ^ 0x01U) & 0x01U);
+    pin_ctrl.pd_dis_int1 = (((uint8_t)val->int1_pull_down ^ 0x01U) & 0x01U);
+    pin_ctrl.pd_dis_int2 = (((uint8_t)val->int2_pull_down ^ 0x01U) & 0x01U);
     pin_ctrl.sda_pu_en = val->sda_pull_up;
     pin_ctrl.sdo_pu_en = val->sdo_pull_up;
-    pin_ctrl.pp_od = ~val->int1_int2_push_pull;
+    pin_ctrl.pp_od = (((uint8_t)val->int1_int2_push_pull ^ 0x01U) & 0x01U);
 
     ret = iis2dulpx_write_reg(ctx, IIS2DULPX_PIN_CTRL, (uint8_t *)&pin_ctrl, 1);
   }
@@ -1230,12 +1288,12 @@ int32_t iis2dulpx_get_pin_conf(const stmdev_ctx_t *ctx, iis2dulpx_pin_conf_t *va
 
   if (ret == 0)
   {
-    val->cs_pull_up = ~pin_ctrl.cs_pu_dis;
-    val->int1_pull_down = ~pin_ctrl.pd_dis_int1;
-    val->int2_pull_down = ~pin_ctrl.pd_dis_int2;
+    val->cs_pull_up = (((uint8_t)pin_ctrl.cs_pu_dis ^ 0x01U) & 0x01U);
+    val->int1_pull_down = (((uint8_t)pin_ctrl.pd_dis_int1 ^ 0x01U) & 0x01U);
+    val->int2_pull_down = (((uint8_t)pin_ctrl.pd_dis_int2 ^ 0x01U) & 0x01U);
     val->sda_pull_up = pin_ctrl.sda_pu_en;
     val->sdo_pull_up = pin_ctrl.sdo_pu_en;
-    val->int1_int2_push_pull = ~pin_ctrl.pp_od;
+    val->int1_int2_push_pull = (((uint8_t)pin_ctrl.pp_od ^ 0x01U) & 0x01U);
   }
 
   return ret;
@@ -1268,11 +1326,11 @@ int32_t iis2dulpx_get_int_pin_polarity(const stmdev_ctx_t *ctx, iis2dulpx_int_pi
 
   switch ((pin_ctrl.h_lactive))
   {
-    case 0x0:
+    case 0x0U:
       *val = IIS2DULPX_ACTIVE_HIGH;
       break;
 
-    case 0x1:
+    case 0x1U:
       *val = IIS2DULPX_ACTIVE_LOW;
       break;
 
@@ -1309,11 +1367,11 @@ int32_t iis2dulpx_get_spi_mode(const stmdev_ctx_t *ctx, iis2dulpx_spi_mode *val)
 
   switch ((pin_ctrl.sim))
   {
-    case 0x0:
+    case 0x0U:
       *val = IIS2DULPX_SPI_4_WIRE;
       break;
 
-    case 0x1:
+    case 0x1U:
       *val = IIS2DULPX_SPI_3_WIRE;
       break;
 
@@ -1435,7 +1493,7 @@ int32_t iis2dulpx_set_emb_pin_int1_route(const stmdev_ctx_t *ctx,
   ret += iis2dulpx_read_reg(ctx, IIS2DULPX_MD1_CFG, (uint8_t *)&md1_cfg, 1);
   if (ret == 0)
   {
-    md1_cfg.int1_emb_func = 1;
+    md1_cfg.int1_emb_func = 1U;
     ret = iis2dulpx_write_reg(ctx, IIS2DULPX_MD1_CFG, (uint8_t *)&md1_cfg, 1);
   }
 
@@ -1561,7 +1619,7 @@ int32_t iis2dulpx_set_emb_pin_int2_route(const stmdev_ctx_t *ctx,
   ret += iis2dulpx_read_reg(ctx, IIS2DULPX_MD2_CFG, (uint8_t *)&md2_cfg, 1);
   if (ret == 0)
   {
-    md2_cfg.int2_emb_func = 1;
+    md2_cfg.int2_emb_func = 1U;
     ret = iis2dulpx_write_reg(ctx, IIS2DULPX_MD2_CFG, (uint8_t *)&md2_cfg, 1);
   }
 
@@ -1604,18 +1662,21 @@ int32_t iis2dulpx_set_int_config(const stmdev_ctx_t *ctx, const iis2dulpx_int_co
     switch (val->int_cfg)
     {
       case IIS2DULPX_INT_DISABLED:
-        interrupt_cfg.interrupts_enable = 0;
+        interrupt_cfg.interrupts_enable = 0U;
         break;
 
       case IIS2DULPX_INT_LEVEL:
-        interrupt_cfg.interrupts_enable = 1;
-        interrupt_cfg.lir = 0;
+        interrupt_cfg.interrupts_enable = 1U;
+        interrupt_cfg.lir = 0U;
         break;
 
       case IIS2DULPX_INT_LATCHED:
+        interrupt_cfg.interrupts_enable = 1U;
+        interrupt_cfg.lir = 1U;
+        break;
       default:
-        interrupt_cfg.interrupts_enable = 1;
-        interrupt_cfg.lir = 1;
+        interrupt_cfg.interrupts_enable = 1U;
+        interrupt_cfg.lir = 1U;
         break;
     }
 
@@ -1672,12 +1733,14 @@ int32_t iis2dulpx_set_embedded_int_cfg(const stmdev_ctx_t *ctx, iis2dulpx_embedd
       switch (val)
       {
         case IIS2DULPX_EMBEDDED_INT_LEVEL:
-          page_rw.emb_func_lir = 0;
+          page_rw.emb_func_lir = 0U;
           break;
 
         case IIS2DULPX_EMBEDDED_INT_LATCHED:
+          page_rw.emb_func_lir = 1U;
+          break;
         default:
-          page_rw.emb_func_lir = 1;
+          page_rw.emb_func_lir = 1U;
           break;
       }
 
@@ -1734,12 +1797,12 @@ int32_t iis2dulpx_set_fifo_mode(const stmdev_ctx_t *ctx, iis2dulpx_fifo_mode_t v
     /* set FIFO mode */
     if (val.operation != IIS2DULPX_FIFO_OFF)
     {
-      ctrl4.fifo_en = 1;
+      ctrl4.fifo_en = 1U;
       fifo_ctrl.fifo_mode = ((uint8_t)val.operation & 0x7U);
     }
     else
     {
-      ctrl4.fifo_en = 0;
+      ctrl4.fifo_en = 0U;
     }
 
     /* set fifo depth (1X/2X) */
@@ -1867,7 +1930,14 @@ int32_t iis2dulpx_set_fifo_stop_on_wtm(const stmdev_ctx_t *ctx, iis2dulpx_fifo_e
 
   if (ret == 0)
   {
-    fifo_ctrl.stop_on_fth = (val == IIS2DULPX_FIFO_EV_WTM) ? 1U : 0U;
+    if (val == IIS2DULPX_FIFO_EV_WTM)
+    {
+      fifo_ctrl.stop_on_fth = 1U;
+    }
+    else
+    {
+      fifo_ctrl.stop_on_fth = 0U;
+    }
     ret += iis2dulpx_write_reg(ctx, IIS2DULPX_FIFO_CTRL, (uint8_t *)&fifo_ctrl, 1);
   }
 
@@ -1957,29 +2027,39 @@ int32_t iis2dulpx_get_fifo_data(const stmdev_ctx_t *ctx, const iis2dulpx_md_t *m
 
   switch (fifo_tag.tag_sensor)
   {
-    case (uint8_t)IIS2DULPX_XL_ONLY_2X_TAG:
-    case (uint8_t)IIS2DULPX_XL_ONLY_2X_TAG_2ND:
+    case 0x03U:
+    case 0x1EU:
       /* A FIFO sample consists of 2X 8-bits 3-axis XL at ODR/2 */
       ret = iis2dulpx_get_fifo_out_raw(ctx, fifo_raw);
-      if (ret != 0) { return ret; }
+      if (ret != 0) { break; }
       for (i = 0; i < 3; i++)
       {
-        data->xl[0].raw[i] = (int16_t)fifo_raw[i] * 256;
-        data->xl[1].raw[i] = (int16_t)fifo_raw[3 + i] * 256;
+        data->xl[0].raw[i] = iis2dulpx_decode_le_i16(0U, fifo_raw[i]);
+        data->xl[1].raw[i] = iis2dulpx_decode_le_i16(0U, fifo_raw[3 + i]);
       }
       break;
-    case (uint8_t)IIS2DULPX_XL_AND_QVAR:
-    case (uint8_t)IIS2DULPX_XL_TEMP_TAG:
+    case 0x1FU:
+    case 0x02U:
       ret = iis2dulpx_get_fifo_out_raw(ctx, fifo_raw);
-      if (ret != 0) { return ret; }
+      if (ret != 0) { break; }
       if (fmd->xl_only == 0x0U)
       {
         /* A FIFO sample consists of 12-bits 3-axis XL + T at ODR*/
-        data->xl[0].raw[0] = (int16_t)((fifo_raw[0] | ((uint16_t)fifo_raw[1] << 8)) << 4);
-        data->xl[0].raw[1] = (int16_t)(((fifo_raw[1] >> 4) | ((uint16_t) fifo_raw[2] << 4)) << 4);
-        data->xl[0].raw[2] = (int16_t)((fifo_raw[3] | ((uint16_t)fifo_raw[4] << 8)) << 4);
+        data->xl[0].raw[0] = iis2dulpx_decode_fifo_i12(
+                               (uint16_t)((uint16_t)fifo_raw[0] +
+                                          (((uint16_t)fifo_raw[1] & 0x0FU) * 256U)));
 
-        data->heat.raw = (int16_t)(((fifo_raw[4] >> 4) + ((uint16_t)fifo_raw[5] << 4)) << 4);
+        data->xl[0].raw[1] = iis2dulpx_decode_fifo_i12(
+                               (uint16_t)(((uint16_t)fifo_raw[1] >> 4U) +
+                                          ((uint16_t)fifo_raw[2] * 16U)));
+
+        data->xl[0].raw[2] = iis2dulpx_decode_fifo_i12(
+                               (uint16_t)((uint16_t)fifo_raw[3] +
+                                          (((uint16_t)fifo_raw[4] & 0x0FU) * 256U)));
+
+        data->heat.raw = iis2dulpx_decode_fifo_i12(
+                           (uint16_t)(((uint16_t)fifo_raw[4] >> 4U) +
+                                      ((uint16_t)fifo_raw[5] * 16U)));
         if (fifo_tag.tag_sensor == (uint8_t)IIS2DULPX_XL_TEMP_TAG)
         {
           data->heat.deg_c = iis2dulpx_from_lsb_to_celsius(data->heat.raw);
@@ -1993,22 +2073,22 @@ int32_t iis2dulpx_get_fifo_data(const stmdev_ctx_t *ctx, const iis2dulpx_md_t *m
       else
       {
         /* A FIFO sample consists of 16-bits 3-axis XL at ODR  */
-        data->xl[0].raw[0] = (int16_t)(fifo_raw[0] | ((uint16_t)fifo_raw[1] << 8));
-        data->xl[0].raw[1] = (int16_t)(fifo_raw[2] | ((uint16_t)fifo_raw[3] << 8));
-        data->xl[0].raw[2] = (int16_t)(fifo_raw[4] | ((uint16_t)fifo_raw[5] << 8));
+        data->xl[0].raw[0] = iis2dulpx_decode_le_i16(fifo_raw[0], fifo_raw[1]);
+        data->xl[0].raw[1] = iis2dulpx_decode_le_i16(fifo_raw[2], fifo_raw[3]);
+        data->xl[0].raw[2] = iis2dulpx_decode_le_i16(fifo_raw[4], fifo_raw[5]);
       }
       break;
-    case (uint8_t)IIS2DULPX_TIMESTAMP_TAG:
+    case 0x04U:
       ret = iis2dulpx_get_fifo_out_raw(ctx, fifo_raw);
-      if (ret != 0) { return ret; }
+      if (ret != 0) { break; }
 
-      data->cfg_chg.cfg_change = (fifo_raw[0] >> 7) & 0x01U;
-      data->cfg_chg.odr = (fifo_raw[0] >> 3) & 0xFU;
-      data->cfg_chg.bw = (fifo_raw[0] >> 1) & 0x3U;
+      data->cfg_chg.cfg_change = (fifo_raw[0] >> 7U) & 0x01U;
+      data->cfg_chg.odr = (fifo_raw[0] >> 3U) & 0xFU;
+      data->cfg_chg.bw = (fifo_raw[0] >> 1U) & 0x3U;
       data->cfg_chg.lp_hp = fifo_raw[0] & 0x1U;
-      data->cfg_chg.qvar_en = (fifo_raw[1] >> 7) & 0x01U;
-      data->cfg_chg.fs = (fifo_raw[1] >> 5) & 0x3U;
-      data->cfg_chg.dec_ts = (fifo_raw[1] >> 3) & 0x3U;
+      data->cfg_chg.qvar_en = (fifo_raw[1] >> 7U) & 0x01U;
+      data->cfg_chg.fs = (fifo_raw[1] >> 5U) & 0x3U;
+      data->cfg_chg.dec_ts = (fifo_raw[1] >> 3U) & 0x3U;
       data->cfg_chg.odr_xl_batch = fifo_raw[1] & 0x1U;
 
       data->cfg_chg.timestamp = fifo_raw[5];
@@ -2017,9 +2097,9 @@ int32_t iis2dulpx_get_fifo_data(const stmdev_ctx_t *ctx, const iis2dulpx_md_t *m
       data->cfg_chg.timestamp = (data->cfg_chg.timestamp * 256U) +  fifo_raw[2];
       break;
 
-    case (uint8_t)IIS2DULPX_STEP_COUNTER_TAG:
+    case 0x12U:
       ret = iis2dulpx_get_fifo_out_raw(ctx, fifo_raw);
-      if (ret != 0) { return ret; }
+      if (ret != 0) { break; }
 
       data->pedo.steps = fifo_raw[1];
       data->pedo.steps = (data->pedo.steps * 256U) +  fifo_raw[0];
@@ -2031,11 +2111,15 @@ int32_t iis2dulpx_get_fifo_data(const stmdev_ctx_t *ctx, const iis2dulpx_md_t *m
 
       break;
 
-    case (uint8_t)IIS2DULPX_FIFO_EMPTY:
+    case 0x00U:
+      /* do nothing */
+      break;
     default:
       /* do nothing */
       break;
   }
+
+  if (ret != 0) { return ret; }
 
   for (i = 0; i < 3; i++)
   {
@@ -2098,19 +2182,21 @@ int32_t iis2dulpx_get_ah_qvar_mode(const stmdev_ctx_t *ctx,
 
   switch (ah_qvar_cfg.ah_qvar_gain)
   {
-    case 0x0:
+    case 0x0U:
       val->ah_qvar_gain = IIS2DULPX_GAIN_0_5;
       break;
 
-    case 0x1:
+    case 0x1U:
       val->ah_qvar_gain = IIS2DULPX_GAIN_1;
       break;
 
-    case 0x2:
+    case 0x2U:
       val->ah_qvar_gain = IIS2DULPX_GAIN_2;
       break;
 
-    case 0x3:
+    case 0x3U:
+      val->ah_qvar_gain = IIS2DULPX_GAIN_4;
+      break;
     default:
       val->ah_qvar_gain = IIS2DULPX_GAIN_4;
       break;
@@ -2118,19 +2204,21 @@ int32_t iis2dulpx_get_ah_qvar_mode(const stmdev_ctx_t *ctx,
 
   switch (ah_qvar_cfg.ah_qvar_c_zin)
   {
-    case 0x0:
+    case 0x0U:
       val->ah_qvar_zin = IIS2DULPX_520MOhm;
       break;
 
-    case 0x1:
+    case 0x1U:
       val->ah_qvar_zin = IIS2DULPX_175MOhm;
       break;
 
-    case 0x2:
+    case 0x2U:
       val->ah_qvar_zin = IIS2DULPX_310MOhm;
       break;
 
-    case 0x3:
+    case 0x3U:
+      val->ah_qvar_zin = IIS2DULPX_75MOhm;
+      break;
     default:
       val->ah_qvar_zin = IIS2DULPX_75MOhm;
       break;
@@ -2138,11 +2226,13 @@ int32_t iis2dulpx_get_ah_qvar_mode(const stmdev_ctx_t *ctx,
 
   switch (ah_qvar_cfg.ah_qvar_notch_cutoff)
   {
-    case 0x0:
+    case 0x0U:
       val->ah_qvar_notch = IIS2DULPX_NOTCH_50HZ;
       break;
 
-    case 0x1:
+    case 0x1U:
+      val->ah_qvar_notch = IIS2DULPX_NOTCH_60HZ;
+      break;
     default:
       val->ah_qvar_notch = IIS2DULPX_NOTCH_60HZ;
       break;
@@ -2230,7 +2320,7 @@ int32_t iis2dulpx_get_stpcnt_steps(const stmdev_ctx_t *ctx, uint16_t *val)
 
   if (ret == 0)
   {
-    *val = (uint16_t)(buff[0] | ((uint16_t)buff[1] << 8));
+    *val = (uint16_t)((uint16_t)buff[0] | ((uint16_t)buff[1] << 8U));
   }
 
   return ret;
@@ -2248,7 +2338,7 @@ int32_t iis2dulpx_set_stpcnt_rst_step(const stmdev_ctx_t *ctx)
   }
   if (ret == 0)
   {
-    emb_func_src.pedo_rst_step = 1;
+    emb_func_src.pedo_rst_step = 1U;
     ret += iis2dulpx_write_reg(ctx, IIS2DULPX_EMB_FUNC_SRC, (uint8_t *)&emb_func_src, 1);
   }
 
@@ -2303,7 +2393,7 @@ int32_t iis2dulpx_get_stpcnt_period(const stmdev_ctx_t *ctx, uint16_t *val)
   ret = iis2dulpx_ln_pg_read(ctx, IIS2DULPX_EMB_ADV_PG_0 + IIS2DULPX_PEDO_SC_DELTAT_L, (uint8_t *)buff, 2);
   if (ret == 0)
   {
-    *val = (uint16_t)(buff[0] | ((uint16_t)buff[1] << 8));
+    *val = (uint16_t)((uint16_t)buff[0] | ((uint16_t)buff[1] << 8U));
   }
 
   return ret;
@@ -2433,7 +2523,7 @@ int32_t iis2dulpx_set_ff_duration(const stmdev_ctx_t *ctx, uint8_t val)
 
   if (ret == 0)
   {
-    wake_up_dur.ff_dur = (val >> 5) & 0x1U;
+    wake_up_dur.ff_dur = (val >> 5U) & 0x1U;
     ret = iis2dulpx_write_reg(ctx, IIS2DULPX_WAKE_UP_DUR, (uint8_t *)&wake_up_dur, 1);
   }
 
@@ -2458,7 +2548,7 @@ int32_t iis2dulpx_get_ff_duration(const stmdev_ctx_t *ctx, uint8_t *val)
 
   if (ret == 0)
   {
-    *val = (uint8_t)((wake_up_dur.ff_dur << 5) | free_fall.ff_dur);
+    *val = (uint8_t)(((uint16_t)wake_up_dur.ff_dur << 5U) | (uint16_t)free_fall.ff_dur);
   }
 
   return ret;
@@ -2490,35 +2580,35 @@ int32_t iis2dulpx_get_ff_thresholds(const stmdev_ctx_t *ctx, iis2dulpx_ff_thresh
 
   switch (free_fall.ff_ths)
   {
-    case 0x0:
+    case 0x0U:
       *val = IIS2DULPX_156_mg;
       break;
 
-    case 0x1:
+    case 0x1U:
       *val = IIS2DULPX_219_mg;
       break;
 
-    case 0x2:
+    case 0x2U:
       *val = IIS2DULPX_250_mg;
       break;
 
-    case 0x3:
+    case 0x3U:
       *val = IIS2DULPX_312_mg;
       break;
 
-    case 0x4:
+    case 0x4U:
       *val = IIS2DULPX_344_mg;
       break;
 
-    case 0x5:
+    case 0x5U:
       *val = IIS2DULPX_406_mg;
       break;
 
-    case 0x6:
+    case 0x6U:
       *val = IIS2DULPX_469_mg;
       break;
 
-    case 0x7:
+    case 0x7U:
       *val = IIS2DULPX_500_mg;
       break;
 
@@ -2558,19 +2648,19 @@ int32_t iis2dulpx_get_sixd_config(const stmdev_ctx_t *ctx, iis2dulpx_sixd_config
 
   switch ((sixd.d6d_ths))
   {
-    case 0x0:
+    case 0x0U:
       val->threshold = IIS2DULPX_DEG_80;
       break;
 
-    case 0x1:
+    case 0x1U:
       val->threshold = IIS2DULPX_DEG_70;
       break;
 
-    case 0x2:
+    case 0x2U:
       val->threshold = IIS2DULPX_DEG_60;
       break;
 
-    case 0x3:
+    case 0x3U:
       val->threshold = IIS2DULPX_DEG_50;
       break;
 
@@ -2602,7 +2692,7 @@ int32_t iis2dulpx_set_wakeup_config(const stmdev_ctx_t *ctx, iis2dulpx_wakeup_co
   if (ret == 0)
   {
     wup_dur.wake_dur = (uint8_t)val.wake_dur & 0x3U;
-    wup_dur_ext.wu_dur_extended = ((uint8_t)val.wake_dur >> 4) & 0x01U;
+    wup_dur_ext.wu_dur_extended = ((uint8_t)val.wake_dur >> 4U) & 0x01U;
     wup_dur.sleep_dur = val.sleep_dur & 0x0FU;
 
     int_cfg.wake_ths_w = val.wake_ths_weight;
@@ -2612,15 +2702,15 @@ int32_t iis2dulpx_set_wakeup_config(const stmdev_ctx_t *ctx, iis2dulpx_wakeup_co
 
     if (val.wake_enable == IIS2DULPX_SLEEP_ON)
     {
-      ctrl1.wu_x_en = 1;
-      ctrl1.wu_y_en = 1;
-      ctrl1.wu_z_en = 1;
+      ctrl1.wu_x_en = 1U;
+      ctrl1.wu_y_en = 1U;
+      ctrl1.wu_z_en = 1U;
     }
     else
     {
-      ctrl1.wu_x_en = 0;
-      ctrl1.wu_y_en = 0;
-      ctrl1.wu_z_en = 0;
+      ctrl1.wu_x_en = 0U;
+      ctrl1.wu_y_en = 0U;
+      ctrl1.wu_z_en = 0U;
     }
 
     ret += iis2dulpx_write_reg(ctx, IIS2DULPX_WAKE_UP_THS, (uint8_t *)&wup_ths, 1);
@@ -2653,22 +2743,24 @@ int32_t iis2dulpx_get_wakeup_config(const stmdev_ctx_t *ctx, iis2dulpx_wakeup_co
   {
     switch (wup_dur.wake_dur)
     {
-      case 0x0:
+      case 0x0U:
         val->wake_dur = (wup_dur_ext.wu_dur_extended == 1U) ?
                         IIS2DULPX_3_ODR : IIS2DULPX_0_ODR;
         break;
 
-      case 0x1:
+      case 0x1U:
         val->wake_dur = (wup_dur_ext.wu_dur_extended == 1U) ?
                         IIS2DULPX_7_ODR : IIS2DULPX_1_ODR;
         break;
 
-      case 0x2:
+      case 0x2U:
         val->wake_dur = (wup_dur_ext.wu_dur_extended == 1U) ?
                         IIS2DULPX_11_ODR : IIS2DULPX_2_ODR;
         break;
 
-      case 0x3:
+      case 0x3U:
+        val->wake_dur = IIS2DULPX_15_ODR;
+        break;
       default:
         val->wake_dur = IIS2DULPX_15_ODR;
         break;
@@ -2711,7 +2803,7 @@ int32_t iis2dulpx_set_tap_config(const stmdev_ctx_t *ctx, iis2dulpx_tap_config_t
     tap_cfg1.pre_still_ths = val.pre_still_ths & 0x0FU;
     tap_cfg3.post_still_ths = val.post_still_ths & 0x0FU;
     tap_cfg1.post_still_t = val.post_still_time & 0xFU;
-    tap_cfg2.post_still_t = (val.post_still_time >> 4) & 0x03U;
+    tap_cfg2.post_still_t = (val.post_still_time >> 4U) & 0x03U;
     tap_cfg2.wait_t = val.shock_wait_time & 0x3FU;
     tap_cfg3.latency_t = val.latency & 0x0FU;
     tap_cfg4.wait_end_latency = val.wait_end_latency & 0x01U;
@@ -2760,7 +2852,7 @@ int32_t iis2dulpx_get_tap_config(const stmdev_ctx_t *ctx, iis2dulpx_tap_config_t
     val->inverted_peak_time = tap_cfg0.invert_t & 0x1FU;
     val->pre_still_ths = tap_cfg1.pre_still_ths & 0x0FU;
     val->post_still_ths = tap_cfg3.post_still_ths & 0x0FU;
-    val->post_still_time = (uint8_t)((tap_cfg2.post_still_t << 4) | tap_cfg1.post_still_t) & 0x3FU;
+    val->post_still_time = (((uint8_t)tap_cfg2.post_still_t << 4U) | (uint8_t)tap_cfg1.post_still_t) & 0x3FU;
     val->shock_wait_time = tap_cfg2.wait_t & 0x3FU;
     val->latency = tap_cfg3.latency_t & 0x0FU;
     val->wait_end_latency = tap_cfg4.wait_end_latency & 0x01U;
@@ -2880,7 +2972,7 @@ int32_t iis2dulpx_get_emb_fsm_en(const stmdev_ctx_t *ctx, uint8_t *val)
 }
 
 int32_t iis2dulpx_set_fsm_enable(const stmdev_ctx_t *ctx,
-                                 iis2dulpx_emb_fsm_enable_t *val)
+                                 const iis2dulpx_emb_fsm_enable_t *val)
 {
   iis2dulpx_emb_func_en_b_t emb_func_en_b = {0};
   int32_t ret = 0;
@@ -2890,7 +2982,7 @@ int32_t iis2dulpx_set_fsm_enable(const stmdev_ctx_t *ctx,
   if (ret == 0)
   {
     ret = iis2dulpx_write_reg(ctx, IIS2DULPX_FSM_ENABLE,
-                              (uint8_t *)&val->fsm_enable, 1);
+                              (const uint8_t *)&val->fsm_enable, 1);
   }
 
   ret += iis2dulpx_read_reg(ctx, IIS2DULPX_EMB_FUNC_EN_B,
@@ -2969,7 +3061,7 @@ int32_t iis2dulpx_get_long_cnt(const stmdev_ctx_t *ctx, uint16_t *val)
   if (ret == 0)
   {
     ret = iis2dulpx_read_reg(ctx, IIS2DULPX_FSM_LONG_COUNTER_L, buff, 2);
-    *val = (uint16_t)(buff[0] | ((uint16_t)buff[1] << 8));
+    *val = (uint16_t)((uint16_t)buff[0] | ((uint16_t)buff[1] << 8U));
   }
 
   ret += iis2dulpx_set_mem_bank(ctx, IIS2DULPX_MAIN_MEM_BANK);
@@ -2977,11 +3069,9 @@ int32_t iis2dulpx_get_long_cnt(const stmdev_ctx_t *ctx, uint16_t *val)
   return ret;
 }
 
-int32_t iis2dulpx_get_fsm_status(const stmdev_ctx_t *ctx,
-                                 iis2dulpx_fsm_status_mainpage_t *val)
+int32_t iis2dulpx_get_fsm_status(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  return iis2dulpx_read_reg(ctx, IIS2DULPX_FSM_STATUS_MAINPAGE,
-                            (uint8_t *) val, 1);
+  return iis2dulpx_read_reg(ctx, IIS2DULPX_FSM_STATUS_MAINPAGE, val, 1);
 }
 
 int32_t iis2dulpx_get_fsm_out(const stmdev_ctx_t *ctx, uint8_t *val)
@@ -3035,31 +3125,31 @@ int32_t iis2dulpx_get_fsm_data_rate(const stmdev_ctx_t *ctx,
 
   switch (fsm_odr_reg.fsm_odr)
   {
-    case 0:
+    case 0U:
       *val = IIS2DULPX_ODR_FSM_12Hz5;
       break;
 
-    case 1:
+    case 1U:
       *val = IIS2DULPX_ODR_FSM_25Hz;
       break;
 
-    case 2:
+    case 2U:
       *val = IIS2DULPX_ODR_FSM_50Hz;
       break;
 
-    case 3:
+    case 3U:
       *val = IIS2DULPX_ODR_FSM_100Hz;
       break;
 
-    case 4:
+    case 4U:
       *val = IIS2DULPX_ODR_FSM_200Hz;
       break;
 
-    case 5:
+    case 5U:
       *val = IIS2DULPX_ODR_FSM_400Hz;
       break;
 
-    case 6:
+    case 6U:
       *val = IIS2DULPX_ODR_FSM_800Hz;
       break;
 
@@ -3168,7 +3258,7 @@ int32_t iis2dulpx_get_long_cnt_int_value(const stmdev_ctx_t *ctx,
   ret = iis2dulpx_ln_pg_read(ctx, IIS2DULPX_FSM_LC_TIMEOUT_L, buff, 2);
   if (ret == 0)
   {
-    *val = (uint16_t)(buff[0] | ((uint16_t)buff[1] << 8));
+    *val = (uint16_t)((uint16_t)buff[0] | ((uint16_t)buff[1] << 8U));
   }
 
   return ret;
@@ -3215,7 +3305,7 @@ int32_t iis2dulpx_get_fsm_start_address(const stmdev_ctx_t *ctx,
   ret = iis2dulpx_ln_pg_read(ctx, IIS2DULPX_FSM_START_ADD_L, buff, 2);
   if (ret == 0)
   {
-    *val = (uint16_t)(buff[0] | ((uint16_t)buff[1] << 8));
+    *val = (uint16_t)((uint16_t)buff[0] | ((uint16_t)buff[1] << 8U));
   }
 
   return ret;
@@ -3304,11 +3394,9 @@ int32_t iis2dulpx_get_mlc(const stmdev_ctx_t *ctx, iis2dulpx_mlc_mode_t *val)
   return ret;
 }
 
-int32_t iis2dulpx_get_mlc_status(const stmdev_ctx_t *ctx,
-                                 iis2dulpx_mlc_status_mainpage_t *val)
+int32_t iis2dulpx_get_mlc_status(const stmdev_ctx_t *ctx, uint8_t *val)
 {
-  return iis2dulpx_read_reg(ctx, IIS2DULPX_MLC_STATUS_MAINPAGE,
-                            (uint8_t *) val, 1);
+  return iis2dulpx_read_reg(ctx, IIS2DULPX_MLC_STATUS_MAINPAGE, val, 1);
 }
 
 int32_t iis2dulpx_get_mlc_out(const stmdev_ctx_t *ctx, uint8_t *buff)
@@ -3364,23 +3452,23 @@ int32_t iis2dulpx_get_mlc_data_rate(const stmdev_ctx_t *ctx,
 
     switch (reg.mlc_odr)
     {
-      case 0:
+      case 0U:
         *val = IIS2DULPX_ODR_PRGS_12Hz5;
         break;
 
-      case 1:
+      case 1U:
         *val = IIS2DULPX_ODR_PRGS_25Hz;
         break;
 
-      case 2:
+      case 2U:
         *val = IIS2DULPX_ODR_PRGS_50Hz;
         break;
 
-      case 3:
+      case 3U:
         *val = IIS2DULPX_ODR_PRGS_100Hz;
         break;
 
-      case 4:
+      case 4U:
         *val = IIS2DULPX_ODR_PRGS_200Hz;
         break;
 
